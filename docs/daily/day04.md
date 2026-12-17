@@ -233,9 +233,10 @@ def stats(numbers):
 
 ---
 
-## 七、明日预告：Day 5 · 异常处理与文件读写
+## 七、明日预告：Day 5 · 模块与依赖
 
-- `try / except / finally` 与常见异常（`ValueError`、`KeyError`、`FileNotFoundError`）
-- `with open(...)` 读写文本文件
-- `json.dumps` / `json.loads`
-- 验收产出：安全的成绩文件读写小程序
+- `import`、`from ... import ...`、别名
+- 自定义模块与包、`__init__.py`
+- `if __name__ == "__main__"` 的作用
+- `uv add` / `pyproject.toml` / `uv.lock` 依赖管理（对照 package.json）
+- 验收产出：把前 4 天代码拆成多文件项目并跑通（`day05/gradebook/`）
