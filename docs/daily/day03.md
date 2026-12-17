@@ -12,7 +12,8 @@
 ```
 python-basics/day03/
 ├── containers_demo.py   ← 演示代码（看 + 改，运行：uv run day03/containers_demo.py）
-└── grades.py            ← 今日练习（补全 TODO，运行：uv run day03/grades.py）
+├── grades.py            ← 今日练习（补全 TODO，运行：uv run day03/grades.py）
+└── extra_practice.py    ← 加练 9 题（运行：uv run day03/extra_practice.py）
 ```
 
 ---
@@ -199,19 +200,55 @@ scores = {"张三": 85, "李四": 92, "王五": 78, "赵六": 90, "钱七": 88}
 优秀学生（>=85）：张三、李四、赵六、钱七
 ```
 
-**完成情况**：
-- [ ] TODO 1~5 补全
-- [ ] 输出与预期一致
-- [ ] 额外：把 `containers_demo.py` 里的 `evens` 改写为「大于 3 的偶数」并运行
+**完成情况**（✅ 2026-12-17 验收通过）：
+- [x] TODO 1~5 补全
+- [x] 输出与预期一致
+- [x] 加练：`extra_practice.py` 9 题全部 `[OK]`（含挑战题 9 单词计数 Top 2）
+- [x] 额外：把 `containers_demo.py` 里的 `evens` 改写为「大于 3 的偶数」并运行（输出 `[4, 6]`）
+
+完成后的核心代码（`day03/grades.py`）：
+
+```python
+names = list(scores.keys())
+avg = sum(scores.values()) / len(scores)
+
+top_name = max(scores, key=lambda name: scores[name])
+top_score = scores[top_name]
+
+ranking = sorted(scores.items(), key=lambda item: item[1], reverse=True)
+
+excellent = [name for name, score in scores.items() if score >= 85]
+```
+
+运行结果（与预期一致）：
+
+```
+学生名单：张三、李四、王五、赵六、钱七
+平均分：86.6
+最高分：李四（92 分）
+成绩排名：
+  1. 李四：92 分
+  2. 赵六：90 分
+  3. 钱七：88 分
+  4. 张三：85 分
+  5. 王五：78 分
+优秀学生（>=85）：张三、李四、赵六、钱七
+```
+
+验收点评：
+- TODO 1/2/4/5 写法标准：`list(scores.keys())`、`sum(...) / len(...)`、`sorted(items, key=lambda item: item[1], reverse=True)`、列表推导式 `[name for name, score in scores.items() if score >= 85]` 全部正确
+- TODO 3 用 `max(scores, key=lambda name: scores[name])` 一行拿到最高分姓名（比遍历记录更简洁），属于超纲加分写法；注意它默认取「分数最高的那个键」，与遍历写法结果一致
+- 小瑕疵：`score >=85` 少了空格（`score >= 85`），不影响运行，注意代码风格统一
+- 加练 9 题全对，尤其第 7 题 `counts[w] = counts.get(w, 0) + 1` 是单词计数 / 词频统计的标准套路，写 Agent 处理数据时很常用
 
 ---
 
 ## 五、验收标准
 
-- [ ] 能说出 list / tuple / dict / set 的区别和各自适用场景
-- [ ] 能写出列表推导式的「筛选」写法
-- [ ] 能看懂 `sorted(..., key=lambda item: item[1], reverse=True)` 的含义
-- [ ] `uv run day03/grades.py` 输出符合预期
+- [x] 能说出 list / tuple / dict / set 的区别和各自适用场景
+- [x] 能写出列表推导式的「筛选」写法
+- [x] 能看懂 `sorted(..., key=lambda item: item[1], reverse=True)` 的含义
+- [x] `uv run day03/grades.py` 输出符合预期
 
 ---
 
@@ -220,6 +257,8 @@ scores = {"张三": 85, "李四": 92, "王五": 78, "赵六": 90, "钱七": 88}
 > 记录今天遇到的报错、卡点、心得
 
 - 推导式一开始觉得难，后来理解了：它就是「for 循环 + append」的一行压缩版；产出在最前、来源在 for 后、条件在 if 后，倒着读就顺了（详见知识点 6 的补充笔记）
+- `max(scores, key=lambda name: scores[name])`：`max` 本身可以传 `key=` 指定「按什么比较」，传字典时比较的是键名，所以要再用 `scores[name]` 取分数来比；等价于 JS 的 `Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b)`
+- `counts[w] = counts.get(w, 0) + 1`：词频统计标准套路——没有就按 0 算再加 1，避免 `KeyError`
 
 ---
 

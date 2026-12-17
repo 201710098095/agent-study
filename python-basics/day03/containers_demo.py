@@ -73,3 +73,6 @@ print(sorted(["Tom", "Alice", "Bob"], key=len))  # 按长度排序 → ['Tom', '
 # ───────────── 动手改一改 ─────────────
 # 1. 试试 fruits[10] 会报什么错（IndexError），记到笔记里
 # 2. 试试把 evens 改成「大于 3 的偶数」
+
+evens = [ n for n in numbers if n % 2 == 0 and n > 3]
+print(evens)  # 大于 3 的偶数 → [4, 6]
