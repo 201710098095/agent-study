@@ -8,3 +8,8 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Day 6 运行产物
+day06/demo_data/
+day06/todos.json
+day06/_tmp_*
