@@ -13,3 +13,6 @@ wheels/
 day06/demo_data/
 day06/todos.json
 day06/_tmp_*
+
+# Day 10 运行产物
+day10/chat_history.json
