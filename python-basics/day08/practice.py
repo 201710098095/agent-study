@@ -28,6 +28,10 @@ def paginate(items, page_size):
       - for i in range(0, len(items), page_size): yield items[i:i + page_size]
     """
     # TODO 1：实现分页生成器
+    if page_size <= 0:
+        raise ValueError("page_size 必须是正整数")
+    for i in range(0, len(items), page_size):
+        yield items[i:i + page_size]
     yield from ()          # 占位：什么都不产出
 
 
@@ -39,7 +43,8 @@ def flatten(nested):
     提示：for sub in nested: yield from sub（yield from 会把子列表里的元素逐个产出）
     """
     # TODO 2：实现展平生成器
-    yield from ()
+    for sub in nested:
+        yield from sub
 
 
 # ══════════════ TODO 3：取前 n 个 ══════════════
@@ -53,6 +58,10 @@ def take(iterable, n):
           yield item
     """
     # TODO 3：实现 take 生成器
+    for i, item in enumerate(iterable):
+        if i >= n:
+            break
+        yield item
     yield from ()
 
 
@@ -74,7 +83,11 @@ def timer(func):
     @wraps(func)
     def wrapper(*args, **kwargs):
         # TODO 4：记录开始时间 → 调用 func → 计算耗时并打印 → 返回结果
-        return func(*args, **kwargs)
+        start_time = time.perf_counter()
+        result = func(*args, **kwargs)
+        end_time = time.perf_counter()
+        print(f"[timer] {func.__name__} 耗时 {end_time - start_time:.4f}s")
+        return result
     return wrapper
 
 
@@ -99,7 +112,10 @@ def repeat(times):
         @wraps(func)
         def wrapper(*args, **kwargs):
             # TODO 5：循环调用 func times 次，返回最后一次的结果
-            return func(*args, **kwargs)
+            result = None
+            for _ in range(times):
+                result = func(*args, **kwargs)
+            return result
         return wrapper
     return decorator
 
@@ -116,7 +132,12 @@ def timer_block(label):
             sum(range(1_000_000))
     """
     # TODO 6：yield 前记开始时间，yield 后在 finally 里计算并打印耗时
-    yield
+    start_time = time.perf_counter()
+    try:
+        yield
+    finally:
+        end_time = time.perf_counter()
+        print(f"[timer] {label} 耗时 {end_time - start_time:.4f}s")
 
 
 # ───────────── demo & 自动检查（已写好，不用改） ─────────────

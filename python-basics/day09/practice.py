@@ -24,7 +24,8 @@ async def fetch(name, delay):
     要求：用 await asyncio.sleep(delay) 模拟 IO 等待（不要用 time.sleep）
     """
     # TODO 1：实现
-    return None
+    await asyncio.sleep(delay)
+    return f"{name} 的数据"
 
 
 # ══════════════ TODO 2：串行执行 ══════════════
@@ -34,7 +35,11 @@ async def fetch_all_serial(jobs):
     例：jobs=[("A", 0.1), ("B", 0.1)] → ["A 的数据", "B 的数据"]
     """
     # TODO 2：实现
-    return []
+    results = []
+    for name, delay in jobs:
+        result = await fetch(name, delay)
+        results.append(result)
+    return results
 
 
 # ══════════════ TODO 3：并发执行 ══════════════
@@ -47,7 +52,8 @@ async def fetch_all_concurrent(jobs):
         return list(await asyncio.gather(*coros))
     """
     # TODO 3：实现
-    return []
+    coros = [fetch(name, delay) for name, delay in jobs]
+    return list(await asyncio.gather(*coros))
 
 
 # ══════════════ TODO 4：带超时的请求 ══════════════
@@ -63,7 +69,10 @@ async def fetch_with_timeout(name, delay, timeout):
             return f"{name} 超时"
     """
     # TODO 4：实现
-    return None
+    try:
+        return await asyncio.wait_for(fetch(name, delay), timeout=timeout)
+    except asyncio.TimeoutError:
+        return f"{name} 超时"
 
 
 # ══════════════ TODO 5：并发 + 计时 ══════════════
@@ -79,7 +88,10 @@ async def timed_concurrent(jobs):
         return results, elapsed
     """
     # TODO 5：实现
-    return [], 0.0
+    start = time.perf_counter()
+    results = await fetch_all_concurrent(jobs)
+    elapsed = time.perf_counter() - start
+    return results, elapsed
 
 
 # ══════════════ TODO 6：异步生成器消费（async for） ══════════════
@@ -101,7 +113,10 @@ async def collect_stream(tokens, interval=0.05):
         return "".join(pieces)
     """
     # TODO 6：实现
-    return ""
+    pieces = []
+    async for token in token_stream(tokens, interval):
+        pieces.append(token)
+    return "".join(pieces)
 
 
 # ───────────── demo & 自动检查（已写好，不用改） ─────────────

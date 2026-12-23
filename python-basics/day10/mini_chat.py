@@ -41,8 +41,8 @@ class Message(BaseModel):
     """
 
     # TODO 1：改掉占位字段
-    role: str = ""
-    content: str = ""
+    role: Literal["system", "user", "assistant"]
+    content: str = Field(min_length=1)
 
 
 # ══════════════ TODO 2：API 响应的数据模型 ══════════════
@@ -50,14 +50,17 @@ class Usage(BaseModel):
     """token 用量：三个字段都是非负整数（int + Field(ge=0)）"""
 
     # TODO 2：补全 prompt_tokens / completion_tokens / total_tokens
-    pass
+    prompt_tokens: int = Field(ge=0)
+    completion_tokens: int = Field(ge=0)
+    total_tokens: int = Field(ge=0)
 
 
 class ChatResponse(BaseModel):
     """模拟 API 的响应：reply 字符串 + usage（嵌套的 Usage 模型）"""
 
     # TODO 2：补全 reply: str 和 usage: Usage
-    pass
+    reply: str
+    usage: Usage
 
 
 # ───────────── 计时装饰器（Day 8 复习：已写好，不用改） ─────────────
@@ -108,6 +111,15 @@ def load_history() -> list[Message]:
         return [Message.model_validate(item) for item in data]
     """
     # TODO 3：实现
+    try:
+        with open(DATA_FILE, encoding="utf-8") as f:
+            data = json.load(f)
+        return [Message.model_validate(item) for item in data]
+    except FileNotFoundError:
+        return []
+    except json.JSONDecodeError:
+        print("chat_history.json 内容损坏，已按空历史处理")
+        return []
     return []
 
 
@@ -121,7 +133,9 @@ def save_history(messages: list[Message]) -> None:
             json.dump(data, f, ensure_ascii=False, indent=2)
     """
     # TODO 4：实现
-    pass
+    data = [m.model_dump() for m in messages]
+    with open(DATA_FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
 
 
 # ══════════════ TODO 5：发送消息 ══════════════
@@ -137,8 +151,14 @@ def send_message(text: str) -> ChatResponse:
       7) return response
     """
     # TODO 5：实现（补全时删掉下面这行 raise）
-    raise ChatError("send_message 尚未实现（TODO 5）")
-
+    history = load_history()
+    user_msg = Message(role="user", content=text)
+    raw = mock_api_call([m.model_dump() for m in history + [user_msg]])
+    response = ChatResponse.model_validate(raw)
+    history.append(user_msg)
+    history.append(Message(role="assistant", content=response.reply))
+    save_history(history)
+    return response
 
 # ══════════════ TODO 6：打印历史 ══════════════
 def print_history(messages: list[Message]) -> None:
@@ -148,6 +168,11 @@ def print_history(messages: list[Message]) -> None:
     例：1. [user] 你好
     """
     # TODO 6：实现
+    if not messages:
+        print("（暂无消息，用 send 发送一条吧）")
+    else:
+        for i, msg in enumerate(messages, start=1):
+            print(f"{i}. [{msg.role}] {msg.content}")
     pass
 
 
